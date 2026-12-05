@@ -7,7 +7,8 @@
 
 - подключается к контроллеру и аутентифицируется;
 - запрашивает список всех объектов (датчики, контуры, реле);
-- запрашивает состояние каждого объекта;
+- запрашивает состояние каждого объекта и затем опрашивает его раз в минуту;
+- автоматически восстанавливает соединение после разрыва (keepalive по ping/pong);
 - пишет всё, что присылает контроллер (включая push-обновления), в консоль
   и в файл `logs/zont-ГГГГ-ММ-ДД.log`.
 
@@ -19,6 +20,7 @@
 
 - контроллер ZONT с прошивкой 482+ (локальный веб-интерфейс);
 - Node.js 18+;
+- Yarn 4 (устанавливается через Corepack, входит в Node.js);
 - контроллер и компьютер в одной локальной сети.
 
 ## Быстрый старт
@@ -26,13 +28,45 @@
 ```bash
 git clone <ваш-репозиторий> zont-log
 cd zont-log
-npm install
+
+# включить Corepack, чтобы получить версию Yarn из packageManager
+corepack enable
+
+yarn install
 
 # скопировать пример конфига и вписать свои данные
 cp config.example.json config.json
 
-npm start
+yarn start
 ```
+
+## Команды
+
+```bash
+yarn start        # запуск напрямую из TypeScript (через tsx)
+yarn dev          # запуск в режиме наблюдения (перезапуск при изменениях)
+yarn build        # компиляция в dist/ (tsc)
+yarn typecheck    # проверка типов без эмита (tsc --noEmit)
+```
+
+Версия Yarn фиксируется полем `packageManager` в `package.json`, лок — `yarn.lock`.
+
+## Структура проекта
+
+```
+src/
+├── index.ts      # точка входа: собирает конфиг, логгер и клиент, обрабатывает SIGINT
+├── config.ts     # loadConfig(): параметры подключения (файл → env → аргументы CLI)
+├── types.ts      # общие типы (Config)
+├── logger.ts     # createLogger(): логгер — консоль + файл logs/zont-ГГГГ-ММ-ДД.log
+├── protocol.ts   # примитивы протокола: AUTH_OK, buildAuth, buildRequestIds, buildRequestState
+└── client.ts     # createZontClient(): соединение, аутентификация, переподключение, опрос
+```
+
+Модули используют именованные экспорты (`export function` / `export const` /
+`export type`) и импортируются как `import { name } from './module'`.
+Классы не используются — состояние инкапсулируется в функциях-фабриках.
+Соглашения проекта описаны в [`AGENTS.md`](AGENTS.md).
 
 ## Конфигурация
 
@@ -43,7 +77,7 @@ npm start
 3. аргументы командной строки `--host`, `--user`, `--pass`.
 
 ```bash
-npm start -- --host 192.168.1.50 --user Пользователь --pass secret
+yarn start --host 192.168.1.50 --user Пользователь --pass secret
 ```
 
 Важно: `config.json` с паролем добавлен в `.gitignore` — в репозиторий

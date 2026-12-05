@@ -1,4 +1,4 @@
-# секреты — никогда не коммитим
+﻿# секреты — никогда не коммитим
 config.json
 .env
 
@@ -9,6 +9,13 @@ node_modules/
 logs/
 *.log
 
+# сборка
+dist/
+
 # системное
 .DS_Store
 Thumbs.db
+
+# yarn
+.yarn/
+.pnp.*

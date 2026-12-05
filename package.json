@@ -1,20 +1,33 @@
 {
-  "name": "zont-log",
-  "version": "1.0.0",
-  "description": "Локальный мониторинг контроллера ZONT (H-1V.02 и совместимые) по WebSocket: лог телеметрии в консоль и файл",
-  "main": "src/zont-log.js",
-  "scripts": {
-    "start": "node src/zont-log.js"
-  },
-  "keywords": [
-    "zont",
-    "websocket",
-    "1-wire",
-    "ds18b20",
-    "home-assistant"
-  ],
-  "license": "MIT",
-  "dependencies": {
-    "ws": "^8.18.0"
-  }
+    "name": "zont-log",
+    "version": "1.0.0",
+    "description": "Локальный мониторинг контроллера ZONT (H-1V.02 и совместимые) по WebSocket: лог телеметрии в консоль и файл",
+    "main": "dist/index.js",
+    "scripts": {
+        "start": "tsx src/index.ts",
+        "dev": "tsx watch src/index.ts",
+        "build": "tsc",
+        "typecheck": "tsc --noEmit"
+    },
+    "keywords": [
+        "zont",
+        "websocket",
+        "1-wire",
+        "ds18b20",
+        "home-assistant"
+    ],
+    "license": "MIT",
+    "engines": {
+        "node": ">=18"
+    },
+    "dependencies": {
+        "ws": "^8.23.1"
+    },
+    "devDependencies": {
+        "@types/node": "^22",
+        "@types/ws": "^8.18.2",
+        "tsx": "^4.23.15",
+        "typescript": "^7.0.2"
+    },
+    "packageManager": "yarn@4.19.0"
 }
